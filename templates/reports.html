@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports - PCOD Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+   
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📊 Health Reports</h1>
+
+    <!-- SUMMARY -->
+    <div class="card">
+        <h2>Cycle Summary</h2>
+        <p><b>Average Cycle Length:</b> {{ avg_cycle }} days</p>
+    </div>
+
+    <!-- BAR CHART -->
+    <div class="card">
+        <h2>Symptoms Frequency</h2>
+        <canvas id="symptomChart"></canvas>
+    </div>
+
+    <!-- LINE CHART -->
+    <div class="card">
+        <h2>Cycle Trend</h2>
+        <canvas id="cycleChart"></canvas>
+    </div>
+
+    <!-- SUGGESTIONS -->
+    {% if suggestions %}
+    <div class="card">
+        <h2>💡 Smart Suggestions</h2>
+        <ul>
+            {% for s in suggestions %}
+            <li>{{ s }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+
+    <div class="card">
+    <h2>📊 Your Health Timeline</h2>
+
+    <div class="timeline">
+
+        {% for row in data %}
+        <div class="timeline-item">
+
+            <div class="timeline-dot"></div>
+
+            <div class="timeline-content">
+                <h4>📅 {{ row[2] }}</h4>
+                <p><b>Symptoms:</b> {{ row[3] }}</p>
+                <p><b>Mood:</b> {{ row[4] }}</p>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+
+
+    <!-- BUTTONS -->
+    <a href="/download-report" class="btn">📄 Download Report</a>
+    <br><br>
+    <a href="/" class="btn">⬅ Back to Home</a>
+
+</div>
+
+<script>
+    // -------- BAR CHART --------
+    const symptomCtx = document.getElementById('symptomChart').getContext('2d');
+
+    new Chart(symptomCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ labels | tojson }},
+            datasets: [{
+                label: 'Symptoms Frequency',
+                data: {{ values | tojson }},
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    // -------- LINE CHART --------
+    const cycleCtx = document.getElementById('cycleChart').getContext('2d');
+
+    new Chart(cycleCtx, {
+        type: 'line',
+        data: {
+            labels: {{ cycle_labels | tojson }},
+            datasets: [{
+                label: 'Cycle Length (days)',
+                data: {{ cycle_values | tojson }},
+                fill: false,
+                tension: 0.3,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>
+
+</body>
+</html>

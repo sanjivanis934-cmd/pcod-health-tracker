@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Settings - PCOD Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main" id="main">
+
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+    <div class="sidebar" id="sidebar">
+        <h2>💜 PCOD</h2>
+        <a href="/">🏠 Dashboard</a>
+        <a href="/form">➕ Add Entry</a>
+        <a href="/daily">📅 Daily Routine</a>
+        <a href="/reports">📊 Reports</a>
+        <a href="/progress">📈 Progress</a>
+        <a href="/settings" class="active">⚙️ Settings</a>
+    </div>
+
+    <div class="content">
+
+        <div class="header">
+            <h1>⚙️ Settings</h1>
+        </div>
+
+        <div class="card settings-hero fade-in">
+            <h2>Personalize Your Experience</h2>
+            <p>Manage account, appearance, data, and preferences from one place 💜</p>
+        </div>
+
+        <div class="settings-grid">
+
+            <div class="card settings-card fade-in">
+                <h3>🌙 Appearance</h3>
+                <p>Switch between light and dark mode.</p>
+                <label class="toggle-row">
+                    <span>Dark Mode</span>
+                    <input type="checkbox" onclick="toggleDarkMode()">
+                </label>
+            </div>
+
+            <div class="card settings-card fade-in">
+                <h3>🔐 Change Password</h3>
+                <form method="POST" action="/change-password" class="settings-form">
+                    <input type="password" name="new_password" placeholder="Enter new password" required>
+                    <button type="submit" class="btn">Update Password</button>
+                </form>
+            </div>
+
+            <div class="card settings-card fade-in">
+                <h3>📊 Data</h3>
+                <p>Export or reset your tracker information.</p>
+                <div class="settings-actions">
+                    <a href="/download-report" class="btn">📄 Download Report</a>
+                    <button class="danger-btn" onclick="confirmReset()">⚠️ Delete All Data</button>
+                </div>
+            </div>
+
+            <div class="card settings-card fade-in">
+                <h3>🔔 Preferences</h3>
+                <div class="toggle-stack">
+                    <label class="toggle-row">
+                        <span>Notifications</span>
+                        <input type="checkbox">
+                    </label>
+
+                    <label class="toggle-row">
+                        <span>Period Reminder</span>
+                        <input type="checkbox">
+                    </label>
+                </div>
+            </div>
+
+            <div class="card settings-card fade-in">
+                <h3>🎨 Theme</h3>
+                <p>Choose a color mood for your interface.</p>
+                <select onchange="changeTheme(this.value)">
+                    <option value="">Default</option>
+                    <option value="#fff5fb">Soft Pink</option>
+                    <option value="#f7f1ff">Lavender</option>
+                    <option value="#fff8f0">Warm Peach</option>
+                </select>
+            </div>
+
+            <div class="card settings-card fade-in">
+                <h3>🚪 Account</h3>
+                <p>Sign out safely from your account.</p>
+                <a href="/logout" class="btn logout-btn">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("main");
+
+    if (window.innerWidth > 768) {
+        sidebar.classList.toggle("hide");
+        main.classList.toggle("full");
+    } else {
+        sidebar.classList.toggle("show");
+    }
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+}
+
+if (localStorage.getItem("darkMode") === "true") {
+    document.body.classList.add("dark");
+}
+
+function confirmReset() {
+    if (confirm("Are you sure you want to delete all your data?")) {
+        window.location.href = "/reset-data";
+    }
+}
+
+function changeTheme(color) {
+    if (color) {
+        document.body.style.background = color;
+    } else {
+        document.body.style.background = "";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Health Progress</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Your CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+ <!-- Sidebar -->
+
+ <div class="sidebar">
+
+    <h2 class="logo">
+        🌸 PCOD Tracker
+    </h2>
+
+    <a href="/">
+        🏠 Dashboard
+    </a>
+
+    <a href="/tracker">
+        🩸 Track Period
+    </a>
+
+    <a href="/daily">
+        💪 Daily Wellness
+    </a>
+
+    <a href="/progress" class="active">
+        📈 Progress
+    </a>
+
+    <a href="/settings">
+        ⚙ Settings
+    </a>
+
+ </div>
+
+
+ <div class="main">
+
+ <div class="container-fluid">
+
+ <h1 class="page-title">
+    💜 Health Progress
+ </h1>
+
+
+ <div class="row g-4">
+
+ <!-- Health Score -->
+
+<div class="col-lg-4">
+
+ <div class="glass-card score-card">
+
+ <h4>
+❤️ Overall Health
+ </h4>
+
+ <div class="score-circle">
+
+ <span>
+
+  {{ today_score if today_score is not none else "--" }}%
+
+ </span>
+
+ </div>
+
+ <p>
+
+ Overall wellness based on today's tracking.
+
+ </p>
+
+ </div>
+
+ </div>
+
+
+ <!-- Streak -->
+
+ <div class="col-lg-4">
+
+ <div class="glass-card">
+
+ <h4>
+
+ 🔥 Current Streak
+
+ </h4>
+
+ <h1>
+
+ {{ daily_streak }}
+
+ </h1>
+
+ <p>
+
+ Days
+
+ </p>
+
+ </div>
+
+ </div>
+
+
+ <!-- XP -->
+
+ <div class="col-lg-4">
+
+ <div class="glass-card">
+
+ <h4>
+
+ ⭐ XP Earned
+
+ </h4>
+
+ <h1>
+
+ 0 XP
+
+ </h1>
+
+ <p>
+
+ Coming Soon
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- END ROW -->
+
+
+<!-- ================= GRAPH ================= -->
+
+<div class="row mt-5">
+
+    <div class="col-12">
+
+        <div class="glass-card">
+
+            <h3 class="section-title">
+                📈 Weekly Health Progress
+            </h3>
+
+            <canvas id="healthChart" height="100"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============== DAILY SUMMARY ============== -->
+
+<div class="row mt-4 g-4">
+
+    <div class="col-md-3">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">💧</div>
+
+            <h5>Water Intake</h5>
+
+            <h3>{{ water_status }}</h3>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-3">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">🏃</div>
+
+            <h5>Exercise</h5>
+
+            <h3>{{ exercise_status }}</h3>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-3">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">😴</div>
+
+            <h5>Sleep</h5>
+
+            <h3>{{ sleep_status }}</h3>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-3">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">🥗</div>
+
+            <h5>Healthy Diet</h5>
+
+            <h3>{{ diet_status }}</h3>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+ <!-- ============ AI + ACHIEVEMENT ============== -->
+
+ <div class="row mt-4 g-4">
+
+    <div class="col-lg-7">
+
+        <div class="glass-card ai-card">
+
+            <h3>
+
+                🤖 AI Health Insight
+
+            </h3>
+
+            <p>
+
+                {{ smart_insight }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="col-lg-5">
+
+        <div class="glass-card">
+
+            <h3>
+
+                🏆 Achievements
+
+            </h3>
+
+            <ul class="achievement-list">
+
+                🥇 First Healthy Week<br>
+
+                💧 Water Champion<br>
+
+                🕒 Sleep Master<br>
+
+                🏃 Exercise Hero<br>
+
+                ⭐ 100 XP Club<br>
+
+            </ul>
+
+        </div>
+
+    </div>
+ </div>
+
+
+ <!-- ================= MONTHLY CONSISTENCY ================= -->
+
+    <div class="row mt-5">
+
+     <div class="col-12">
+
+        <div class="glass-card">
+
+            <h3 class="section-title">
+                📅 Monthly Consistency
+            </h3>
+
+            <p class="text-muted">
+                Green = Healthy Day | Gray = No Data
+            </p>
+
+            <div class="calendar-grid">
+
+                {% for day in calendar_days %}
+
+                    {% if day == 1 %}
+                        <div class="calendar-box active"></div>
+                    {% elif day == 0 %}
+                        <div class="calendar-box"></div>
+                    {% else %}
+                        <div class="calendar-box future"></div>
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+     </div>
+
+    </div>
+
+
+
+
+    <!-- ================= XP LEVEL ================= -->
+
+<div class="row mt-4">
+
+<div class="col-lg-6">
+
+<div class="glass-card">
+
+<h3>
+⭐ Level Progress
+</h3>
+
+<h2>
+Level {{ level }}
+</h2>
+
+<div class="progress mt-4" style="height:18px;">
+
+<div class="progress-bar bg-success"
+
+style="width: {{ xp_percent }}%;">
+
+{{ xp_percent }}%
+
+</div>
+
+</div>
+
+<p class="mt-3">
+
+{{ xp }} XP Earned
+
+</p>
+
+</div>
+
+</div>
+
+
+
+
+
+<div class="col-lg-6">
+
+<div class="glass-card text-center">
+
+<h3>
+
+📄 Download Report
+
+</h3>
+
+<p>
+
+Generate your monthly health report.
+
+</p>
+
+<a href="/download-report"
+
+class="btn btn-primary btn-lg">
+
+Download PDF
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+ 
+ <script>
+
+ const ctx=document.getElementById('healthChart');
+
+ new Chart(ctx,{
+
+ type:'line',
+
+ data:{
+
+ labels:{{ labels|tojson }},
+
+ datasets:[{
+
+ label:'Health Score',
+
+ data:{{ scores|tojson }},
+
+ borderColor:'#8b5cf6',
+
+ backgroundColor:'rgba(139,92,246,.15)',
+
+ fill:true,
+
+ tension:.4,
+
+ pointRadius:6,
+
+ pointBackgroundColor:'#ec4899'
+
+ }]
+
+ },
+
+ options:{
+
+ responsive:true,
+
+ plugins:{
+
+ legend:{display:false}
+
+ },
+
+ scales:{
+
+ y:{
+
+ beginAtZero:true,
+
+ max:100
+
+ }
+
+ }
+
+ }
+
+ })
+ 
+</script>
+
+</body>
+
+</html>

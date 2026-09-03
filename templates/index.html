@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PCOD Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+   
+</head>
+<body>
+  
+    <div class="main" id="main">
+
+    <!-- MENU BUTTON -->
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <h2>💜 PCOD</h2>
+
+        <a href="/">🏠 Dashboard</a>
+
+<a href="/tracker">🩸 Track Period</a>
+
+<a href="/daily">💪 Daily Wellness</a>
+
+<a href="/progress">📈 Progress</a>
+
+<a href="/settings">⚙ Settings</a>
+        
+    </div>
+   
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- HEADER -->
+        <div class="header">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+            <h1>PCOD Health Tracker</h1>
+            <button onclick="toggleDark()" class="dark-btn">🌙</button>
+        </div>
+        <!--companion-->
+        <div class="card companion-card fade-in">
+    <h2>🤖 Your Health Companion</h2>
+    <p id="typing-text"></p>
+</div>
+
+
+<div class="card streak-card fade-in">
+    <h2>🔥 Daily Streak</h2>
+    <h1>{{ daily_streak }} Days</h1>
+    <p>Keep going, don’t break your streak 💜</p>
+</div>
+
+<div class="card fade-in">
+    <h2>💯 Health Score</h2>
+    <h1 class="score" id="score">0</h1>
+</div>
+
+
+<div class="glass-card mt-4">
+
+    <h4>🌤 Today's Weather</h4>
+
+    <p><strong>Condition:</strong> {{ weather.weather }}</p>
+
+    <p><strong>Temperature:</strong> {{ weather.temp }} °C</p>
+
+    <p><strong>Humidity:</strong> {{ weather.humidity }}%</p>
+
+    <h5 class="mt-3">
+
+        💧 Recommended Water Goal
+
+    </h5>
+
+    <h2>
+
+        {{ weather.water_goal }} ml
+
+    </h2>
+
+</div>
+
+<div class="card fade-in">
+    <h2>📈 Daily Progress</h2>
+    <p>Track your daily health score, streak, and consistency in one place.</p>
+    <a href="/progress" class="btn">View Progress</a>
+</div>
+
+<div class="card tip-card fade-in">
+    <h2>🌟 Daily Tip</h2>
+    <p>{{ daily_tip }}</p>
+</div>
+
+<div class="card fade-in" id="cyclePhase">
+    <h2>🌸 Cycle Phase</h2>
+    <p id="phaseText"></p>
+</div>
+        
+        
+
+        <!-- PREDICTIONS -->
+        {% if next_period %}
+<div class="dashboard">
+
+    <div class="dash-card">
+        <h3>📅 Next Period</h3>
+        <p>{{ next_period }}</p>
+        <span>{{ days_left }} days left</span>
+    </div>
+
+    <div class="dash-card">
+        <h3>🧠 Cycle</h3>
+        <p>{{ cycle_type }}</p>
+    </div>
+
+    <div class="dash-card">
+        <h3>🌸 Ovulation</h3>
+        <p>{{ ovulation_date }}</p>
+    </div>
+
+    <div class="dash-card">
+        <h3>💖 Fertility</h3>
+        <p>{{ fertile_start }} → {{ fertile_end }}</p>
+    </div>
+
+</div>
+{% endif %}
+        <!-- RISK ALERT -->
+        {% if risk_alert %}
+        <div class="card alert fade-in">
+            {{ risk_alert }}
+            <p class="note">Not a medical diagnosis</p>
+        </div>
+        {% endif %}
+
+        <!-- SYMPTOMS -->
+        {% if frequent_symptoms %}
+        <div class="card fade-in">
+            <h2>⚠️ Frequent Symptoms</h2>
+            <ul>
+                {% for sym in frequent_symptoms %}
+                <li>{{ sym }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- SUGGESTIONS -->
+        {% if suggestions %}
+<div class="card fade-in">
+    <h2>💡 Suggestions</h2>
+    <ul>
+        {% for s in suggestions %}
+        <li>{{ s }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- 🥗 SMART DIET PLAN -->
+{% if diet_plan and diet_plan|length > 0 %}
+<div class="card">
+    <h2>This treat helps you raise your protein while keeping your wellness in mind. </h2>
+
+    <div class="food-grid">
+
+        <!-- Eggs -->
+        <div class="food-item">
+             <img src="{{ url_for('static', filename='eggs.png') }}">
+            <p>Eggs (High Protein)</p>
+        </div>
+
+        <!-- Sprouts -->
+        <div class="food-item">
+            <img src="{{ url_for('static', filename='sprouts.png') }}">
+            <p>Sprouts</p>
+        </div>
+
+        <!-- Nuts -->
+        <div class="food-item">
+             <img src="{{ url_for('static', filename='almonds.png') }}">
+            <p>Almonds & Nuts</p>
+        </div>
+
+        <!-- Banana -->
+        <div class="food-item">
+             <img src="{{ url_for('static', filename='banana.png') }}">
+            <p>Banana (Magnesium)</p>
+        </div>
+
+        <!-- Salad -->
+        <div class="food-item">
+             <img src="{{ url_for('static', filename='salad.png') }}">
+            <p>Healthy Salad</p>
+        </div>
+
+    </div>
+</div>
+{% endif %}
+
+<!-- ❌ FOODS TO AVOID -->
+{% if avoid_foods and avoid_foods|length > 0 %}
+<div class="card alert fade-in">
+    <h2>❌ Foods to Avoid</h2>
+    <ul>
+        {% for f in avoid_foods %}
+        <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+
+<div class="card">
+    <h2>🧠 Mood Cycle Insight</h2>
+
+    <div class="mood-graph">
+
+        <!-- Mood Points -->
+        <div class="mood-point" style="left:10%; top:70%;">
+            😢
+            <span>Sad</span>
+        </div>
+
+        <div class="mood-point" style="left:35%; top:20%;">
+            ⚡
+            <span>Energetic</span>
+        </div>
+
+        <div class="mood-point" style="left:60%; top:60%;">
+            😌
+            <span>Calm</span>
+        </div>
+
+        <div class="mood-point" style="left:85%; top:40%;">
+            😠
+            <span>Irritated</span>
+        </div>
+
+        <!-- Curve -->
+        <svg class="mood-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M10,70 Q35,20 60,60 T90,40" />
+        </svg>
+
+    </div>
+</div>
+
+    <div class="cycle-bar">
+        <span class="period"></span>
+        <span class="fertile"></span>
+    </div>
+</div>
+
+
+        
+    
+  <script>
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("main");
+    const btn = document.querySelector(".menu-btn");
+
+    if (window.innerWidth > 768) {
+        sidebar.classList.toggle("hide");
+        main.classList.toggle("full");
+
+        // 👉 yahi button shift karega
+        if (sidebar.classList.contains("hide")) {
+            btn.style.left = "20px";
+        } else {
+            btn.style.left = "230px";
+        }
+    } else {
+        sidebar.classList.toggle("show");
+    }
+}
+</script>
+
+
+
+
+ 
+<script>
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
+        
+
+    </div> <!-- content -->
+
+</div> <!-- main -->
+
+<script>
+const message = "{{ companion_message }}";
+let i = 0;
+
+function typeEffect() {
+    if (i < message.length) {
+        document.getElementById("typing-text").innerHTML += message.charAt(i);
+        i++;
+        setTimeout(typeEffect, 30);
+    }
+}
+
+window.onload = typeEffect;
+</script>
+
+<script>
+let score = {{ health_score }};
+let count = 0;
+
+let counter = setInterval(() => {
+    if (count >= score) {
+        clearInterval(counter);
+    } else {
+        count++;
+        document.getElementById("score").innerText = count + "/100";
+    }
+}, 20);
+</script>
+
+<script>
+let days = {{ days_left if days_left else 0 }};
+let phaseText = document.getElementById("phaseText");
+let card = document.getElementById("cyclePhase");
+
+if (days <= 5) {
+    phaseText.innerText = "🩸 Period Phase";
+    card.style.background = "#ffe6e6";
+}
+else if (days <= 14) {
+    phaseText.innerText = "🌿 Follicular Phase";
+    card.style.background = "#e6ffe6";
+}
+else if (days <= 18) {
+    phaseText.innerText = "🌸 Ovulation Phase";
+    card.style.background = "#fff0f5";
+}
+else {
+    phaseText.innerText = "🌙 Luteal Phase";
+    card.style.background = "#f0e6ff";
+}
+</script>
+
+</body>
+</html>

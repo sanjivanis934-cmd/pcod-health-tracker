@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily Routine - PCOD Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+</head>
+<body>
+
+<div class="content">
+
+    <h1>📅 Daily Health Tracker</h1>
+
+    <div class="card">
+        <h2>🔥 Daily Routine Check</h2>
+        <p>Complete your daily goals and improve your health step by step 💜</p>
+    </div>
+
+    <form method="POST" class="card daily-form">
+
+        <input type="hidden" name="water" id="waterInput">
+
+
+        <div class="weather-card">
+
+    <h3>🌤 Today's Weather</h3>
+
+    <p><strong>City:</strong> {{ weather.city if weather.city else "Your City" }}</p>
+
+    <p>🌡 {{ weather.temp }} °C</p>
+
+    <p>💧 Recommended Water Goal</p>
+
+    <h2>{{ weather.water_goal }} ml</h2>
+
+</div>
+
+        <!-- WATER TRACKER -->
+        <div class="card water-card">
+            <h2>💧 Water Tracker</h2>
+
+            <label>Select Daily Goal</label>
+            <select id="goalSelect" onchange="setGoal()">
+                <option value="2000">2 Liters</option>
+                <option value="3000">3 Liters</option>
+                <option value="4000">4 Liters</option>
+            </select>
+
+            <div class="bottle-wrapper" onclick="fillWater()">
+                <div class="bottle">
+                    <div class="water" id="water"></div>
+                </div>
+            </div>
+
+            <p id="waterText">0 ml / 2000 ml</p>
+            <small>Tap the bottle to add water</small>
+        </div>
+
+        <!-- EXERCISE VIDEOS -->
+        <div class="card">
+    <h2>🎥 Recommended Exercise Videos</h2>
+
+    {% if video_links %}
+    <div class="video-grid">
+
+        {% for video in video_links %}
+
+        <div class="video-card">
+
+            <img src="{{ video.thumbnail }}" alt="Video Thumbnail">
+
+            <h4>{{ video.title }}</h4>
+
+            <a href="{{ video.url }}" target="_blank" class="watch-btn">
+                ▶ Watch Now
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <p>No exercise recommendations yet.</p>
+
+    {% endif %}
+</div>
+
+        <!-- SLEEP + FOOD SAME ROW -->
+        <div class="daily-two-col">
+
+            <div class="card mini-card">
+                <div class="daily-section">
+                    <label>😴 Sleep Hours</label>
+                    <input type="number" name="sleep" placeholder="Enter sleep hours" min="0" max="24" required>
+                </div>
+            </div>
+
+            <div class="card mini-card">
+                <div class="daily-section">
+                    <label>🍽️ What did you eat today?</label>
+                    <textarea name="food" rows="5" placeholder="Example: fruits, roti, salad..." required></textarea>
+                </div>
+            </div>
+
+
+
+
+
+            {% if nutrition %}
+
+           <div class="nutrition-card">
+
+           <h3>🥗 Nutrition Analysis</h3>
+
+              <p><b>Food :</b> {{ nutrition.name }}</p>
+
+            <p>🔥 Calories : {{ nutrition.calories }}</p>
+
+             <p>🍗 Protein : {{ nutrition.protein }} g</p>
+
+           <p>🍚 Carbs : {{ nutrition.carbs }} g</p>
+
+             <p>🧈 Fat : {{ nutrition.fat }} g</p>
+
+         </div>
+
+           {% endif %}
+
+        </div>
+
+        <!-- CHECKBOX SECTION -->
+        <div class="card">
+            <h2>✅ Daily Checklist</h2>
+
+            <div class="daily-checklist">
+
+                <div class="checkbox-section">
+                    <label>
+                        <input type="checkbox" name="exercise_done" value="Yes">
+                        🏃 I completed today’s exercise
+                    </label>
+                </div>
+
+                <div class="checkbox-section">
+                    <label>
+                        <input type="checkbox" name="diet_done" value="Yes">
+                        🥗 I followed a healthy diet today
+                    </label>
+                </div>
+
+                <div class="checkbox-section">
+                    <label>
+                        <input type="checkbox" name="water_done" value="Yes">
+                        💧 I drank enough water today
+                    </label>
+                </div>  
+
+
+                <div class="checkbox-section">
+                    <label>
+                        <input type="checkbox" name="sleep_done" value="Yes">
+                        😴 I had sufficient sleep today
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="save-btn">Save Today</button>
+
+    </form>
+
+    <div class="card">
+    <h2>📋 Daily Checklist Summary</h2>
+
+    <table class="history-table">
+        <tr>
+            <th>Date</th>
+            <th>Water</th>
+            <th>Exercise</th>
+            <th>Sleep</th>
+            <th>Diet</th>
+            <th>Score</th>
+        </tr>
+
+        {% for row in history %}
+        <tr>
+            <td>{{ row[0] }}</td>
+            <td>{{ "✅" if row[1] == "Yes" else "❌" }}</td>
+            <td>{{ "✅" if row[2] == "Yes" else "❌" }}</td>
+            <td>{{ "✅" if row[3] == "Yes" else "❌" }}</td>
+            <td>{{ "✅" if row[4] == "Yes" else "❌" }}</td>
+            <td><strong>{{ row[5] }}</strong></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>📈 Health Progress Graph</h2>
+    <canvas id="progressChart"></canvas>
+</div>
+
+<div class="back-btn-container">
+    <a href="/" class="back-btn">← Back to Dashboard</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+window.labels = {{ labels | tojson }};
+window.scores = {{ scores | tojson }};
+
+new Chart(document.getElementById("progressChart"), {
+    type: "line",
+    data: {
+        labels: window.labels,
+        datasets: [{
+            label: "Daily Health Score",
+            data: window.scores,
+            borderWidth: 3,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+</div>
+
+<script>
+let currentWater = 0;
+let goal = 2000;
+const step = 250;
+
+function setGoal() {
+    goal = parseInt(document.getElementById("goalSelect").value);
+    currentWater = 0;
+    updateUI();
+}
+
+function fillWater() {
+    if (currentWater < goal) {
+        currentWater += step;
+
+        if (currentWater > goal) {
+            currentWater = goal;
+        }
+
+        updateUI();
+    }
+}
+
+function updateUI() {
+    let percent = (currentWater / goal) * 100;
+
+    document.getElementById("water").style.height = percent + "%";
+    document.getElementById("waterText").innerText =
+        currentWater + " ml / " + goal + " ml";
+    document.getElementById("waterInput").value = currentWater;
+}
+
+window.onload = updateUI;
+</script>
+
+</body>
+</html>

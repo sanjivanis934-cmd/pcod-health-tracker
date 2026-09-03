@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Entry - PCOD Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+   
+
+    <style>
+        .form-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #f5e6ff, #ffffff);
+        }
+
+        .form-box {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 20px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .form-box h2 {
+            text-align: center;
+            color: #7b2cbf;
+            margin-bottom: 20px;
+        }
+
+        .form-box input, .form-box select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            transition: 0.3s;
+        }
+
+        .form-box input:focus, .form-box select:focus {
+            border-color: #7b2cbf;
+            box-shadow: 0 0 5px #d0aaff;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #7b2cbf;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: #5a189a;
+            transform: scale(1.05);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: #eee;
+            padding: 6px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tag:hover {
+            background: #d0aaff;
+            color: white;
+        }
+
+        .selected {
+            background: #7b2cbf;
+            color: white;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="form-box">
+        <h2>➕ Add Health Entry</h2>
+
+        <form method="POST" action="/add">
+
+            <!-- DATE -->
+            <label>Add Period Date</label>
+            <input type="date" name="date" required>
+
+            <!-- SYMPTOMS TAGS -->
+            <label>Select Symptoms</label>
+            <div class="tags" id="symptomTags">
+                <div class="tag">Acne</div>
+                <div class="tag">Weight Gain</div>
+                <div class="tag">Hair Fall</div>
+                <div class="tag">Mood Swing</div>
+                <div class="tag">Stress</div>
+                <div class="tag">Pain</div>
+                <div class="tag">Body hair</div>
+            </div>
+
+            <input type="hidden" name="symptoms" id="symptomsInput">
+
+            <!-- CUSTOM SYMPTOM -->
+            <input type="text" name="custom_symptoms" placeholder="Add custom symptom...">
+
+            <!-- MOOD -->
+            <label>Mood</label>
+            <select name="mood">
+                <option value="">Select Mood</option>
+                <option>😊 Happy</option>
+                <option>😔 Sad</option>
+                <option>😡 Angry</option>
+                <option>😴 Tired</option>
+                <option>😊 Normal</option>
+            </select>
+
+            <input type="text" name="custom_mood" placeholder="Custom mood...">
+
+            <!-- SUBMIT -->
+            <button type="submit" class="btn-submit">Save Entry</button>
+
+        </form>
+
+        <br>
+        <a href="/" style="text-decoration:none; color:#efeeef;">⬅ Back to Home</a>
+    </div>
+
+</div>
+
+<script>
+    const tags = document.querySelectorAll('.tag');
+    const input = document.getElementById('symptomsInput');
+
+    let selected = [];
+
+    tags.forEach(tag => {
+        tag.addEventListener('click', () => {
+            tag.classList.toggle('selected');
+
+            const text = tag.innerText;
+
+            if (selected.includes(text)) {
+                selected = selected.filter(t => t !== text);
+            } else {
+                selected.push(text);
+            }
+
+            input.value = selected.join(', ');
+        });
+    });
+</script>
+
+</body>
+</html>

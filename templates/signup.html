@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ 
+</head>
+
+<body class="auth-body">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h2>💜 Create Account</h2>
+        <p class="subtitle">Start your PCOD health journey</p>
+
+        <form method="POST">
+
+            <input type="text" name="username" placeholder="👤 Username" required>
+
+            <input type="password" name="password" placeholder="🔒 Password" required>
+
+            <label>🏙 City</label>
+              <input type="text" name="city" placeholder="Enter your city" required>
+
+            <button type="submit">Sign Up</button>
+
+        </form>
+
+        <p class="switch">
+            Already have an account?
+            <a href="/login">Login</a>
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

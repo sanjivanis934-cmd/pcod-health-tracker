@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - PCOD Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+   
+</head>
+<body>
+
+<div class="login-container">
+
+    <div class="login-box">
+        <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+
+        <!-- TYPING + HEART -->
+        <h2>
+    <span id="typing-text"></span>
+    <span class="heart" id="heart" style="opacity: 0;">💜</span>
+</h2>
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="Enter Username" required>
+            <input type="password" name="password" placeholder="Enter Password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p>Don't have an account?</p>
+        <a href="/signup" class="signup-link">Create new account</a>
+    </div>
+
+</div>
+
+<!-- TYPING SCRIPT -->
+<script>
+const text = "Welcome Back";
+let i = 0;
+
+function typeEffect() {
+    if (i < text.length) {
+        document.getElementById("typing-text").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeEffect, 110); // slower & smoother
+    } else {
+        // typing complete → show heart
+        setTimeout(() => {
+            document.getElementById("heart").style.opacity = "1";
+        }, 300);
+    }
+}
+
+window.onload = typeEffect;
+</script>
+
+</body>
+</html>
